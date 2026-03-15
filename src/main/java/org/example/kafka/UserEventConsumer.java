@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.example.email.EmailService;
-import org.example.kafka.event.UserEvent;
 
 @Slf4j
 @Component
@@ -14,28 +13,13 @@ public class UserEventConsumer {
 
     private final EmailService emailService;
 
-    @KafkaListener(topics = "${app.kafka.topics.user-events}",
-            groupId = "${spring.kafka.consumer.group-id}")
-    public void consumeUserEvent(UserEvent event) {
-        log.info("Received user event: {} for user with email: {}",
-                event.eventType(),
-                event.email());
-
-        try {
-            switch (event.eventType()) {
-              case USER_CREATED:
-                  emailService.sendAccountCreatedEmail(event.email());
-                  log.info("Account created email sent to: {}", event.email());
-                  break;
-              case USER_DELETED:
-                  emailService.sendAccountDeletedEmail(event.email());
-                  log.info("Account deleted email sent to: {}", event.email());
-                  break;
-              default:
-                  log.warn("Unknown event type: {}", event.eventType());
-            }
-        } catch (Exception e) {
-            log.error("Error processing user event for email: {}", event.email(), e);
+    @KafkaListener(topics = "${app.kafka.topic}", groupId = "notification-group")
+    public void consume(UserEvent event) {
+        log.info("Получено событие: {} для {}", event.eventType(), event.email());
+        switch (event.eventType()) {
+            case "USER_CREATED" -> emailService.sendAccountCreatedEmail(event.email());
+            case "USER_DELETED" -> emailService.sendAccountDeletedEmail(event.email());
+            default -> log.warn("Неизвестный тип события: {}", event.eventType());
         }
     }
 }

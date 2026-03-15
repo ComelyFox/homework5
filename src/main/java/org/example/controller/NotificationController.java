@@ -1,37 +1,26 @@
 package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 import org.example.email.EmailService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-@Slf4j
 @RestController
-@RequestMapping("/api/v1/notifications")
+@RequestMapping("/api/notifications")
 @RequiredArgsConstructor
 public class NotificationController {
 
     private final EmailService emailService;
 
-    @PostMapping("/email/account-created")
-    public ResponseEntity<String> sendAccountCreatedEmail(@RequestParam String toEmail) {
-        log.info("Sending account creation email to: {}", toEmail);
-
-        emailService.sendAccountCreatedEmail(toEmail);
-
-        return ResponseEntity.ok("Account creation email sent successfully");
+    @PostMapping("/account-created")
+    public ResponseEntity<String> sendAccountCreated(@RequestParam String email) {
+        emailService.sendAccountCreatedEmail(email);
+        return ResponseEntity.ok("Email отправлен");
     }
 
-    @PostMapping("/email/account-deleted")
-    public ResponseEntity<String> sendAccountDeletedEmail(@RequestParam String toEmail) {
-        log.info("Sending account deletion email to: {}", toEmail);
-
-        emailService.sendAccountDeletedEmail(toEmail);
-
-        return ResponseEntity.ok("Account deletion email sent successfully");
+    @PostMapping("/account-deleted")
+    public ResponseEntity<String> sendAccountDeleted(@RequestParam String email) {
+        emailService.sendAccountDeletedEmail(email);
+        return ResponseEntity.ok("Email отправлен");
     }
 }

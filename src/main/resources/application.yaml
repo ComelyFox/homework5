@@ -1,20 +1,22 @@
+server:
+  port: 8082
+
 spring:
   application:
-    name: aston_notification_service
+    name: notification-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: 513kesha
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
 
   kafka:
     bootstrap-servers: localhost:9092
-    consumer:
-      group-id: notification-service-group
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.type.mapping: userEvent:ru.astondevs.kafka.event.UserEvent
-        spring.json.trusted.packages: "ru.astondevs.*"
-        auto.offset.reset: earliest
-
-  config:
-    import: optional:file:mail.env[.properties]
 
   mail:
     host: smtp.gmail.com
@@ -24,24 +26,16 @@ spring:
     protocol: smtp
     default-encoding: UTF-8
     properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
 
 app:
   kafka:
-    topics:
-      user-events: user-events-topic
+    topic: my-topic-name
   email:
     from: no-reply@example.com
-    site-url: https://example.com
-
-server:
-  port: 8082
-
-logging:
-  level:
-    ru.astondevs: DEBUG
